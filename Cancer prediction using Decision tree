@@ -1,0 +1,31 @@
+# Install packages (run once)
+install.packages("caTools")
+install.packages("caret")
+install.packages("rpart")
+
+# Load libraries
+library(caTools)
+library(caret)
+library(rpart)
+
+# Load data
+data <- read.csv("cancer_data.csv")
+
+# Preprocess
+data$diagnosis <- as.factor(data$diagnosis)
+data <- data[, -1]
+
+# Split data
+set.seed(123)
+split <- sample.split(data$diagnosis, SplitRatio = 0.7)
+train <- subset(data, split == TRUE)
+test  <- subset(data, split == FALSE)
+
+# Train model
+model <- rpart(diagnosis ~ ., data = train, method = "class")
+
+# Predict
+pred <- predict(model, test, type = "class")
+
+# Evaluate
+confusionMatrix(pred, test$diagnosis)
